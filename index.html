@@ -11,7 +11,12 @@
             margin: 0;
             height: 100%;
             background: #000;
-            overflow: hidden
+            overflow: hidden;
+            touch-action: none;
+            overscroll-behavior: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent
         }
 
         canvas {
@@ -45,29 +50,7 @@
             inset: 0;
             pointer-events: none;
             z-index: 2;
-            background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .7) 100%)
-        }
-
-        .bar {
-            position: fixed;
-            left: 0;
-            right: 0;
-            height: 0;
-            background: #000;
-            z-index: 3;
-            transition: height 3s ease
-        }
-
-        .bar.t {
-            top: 0
-        }
-
-        .bar.b {
-            bottom: 0
-        }
-
-        body.go .bar {
-            height: 9vh
+            background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, .45) 100%)
         }
 
         #hintw {
@@ -122,8 +105,6 @@
     <div id='sky'></div>
     <div id='dusk'></div><canvas id='gl'></canvas>
     <div id='vig'></div>
-    <div class='bar t'></div>
-    <div class='bar b'></div>
     <div id='hintw'>
         <div id='hint'>follow me<small>click anywhere</small></div>
     </div>
@@ -235,7 +216,7 @@
             const web = (p, q, c) => { const sd = rand() + HOFF; put(HAIR, p, c, [0, 0, 0], sd, 2); put(HAIR, q, c, [0, 0, 0], sd, 2) };
             for (let i = 0; i < NP; i++) {
                 const a0 = TP[0][i], a1 = TP[0][(i + 1) % NP], a2 = TP[0][(i + 2) % NP], b0 = TP[1][i];
-                
+
             }
             // phyllotaxis disk
             const N = Math.round(2800 * k), GA = 2.399963;
@@ -362,9 +343,10 @@ p+=sway*(0.022*flow(p,uT)+0.006*flow(p*3.7+4.0,uT*1.9));
 p+=sway*0.002*vec3(sin(uT*2.3+s*90.0),cos(uT*2.9+s*70.0),sin(uT*1.7+s*50.0));
 vec3 hv=aVec*uHair*(0.7+0.5*sin(uT*1.4+s*40.0));p+=tip*hv;
 vec3 q=uR*(p-uCam);float w=6.0-q.z;
-gl_Position=vec4(q.x*uF/uAsp,(q.y+0.22)*uF,(-q.z*0.15-uBias)*w,w);
-vSoft=uSoft;gl_PointSize=max(1.8,uPs*6.0/w)*(1.0+uSoft*(0.4+1.6*smoothstep(8.0,40.0,w)));float fg=exp(-uFog*max(0.0,w-7.0))*smoothstep(54.0,34.0,w);vC=vec4(mix(uHaze,aCol*uBr,fg),uAlpha*(1.0-0.4*tip)*(0.35+0.65*fg)*smoothstep(54.0,18.0,w)*smoothstep(3.0,12.0,w));}`;
-        const FS = `precision mediump float;varying vec4 vC;varying float vSoft;void main(){float d=length(gl_PointCoord-0.5)*2.0;
+gl_Position=vec4(q.x*uF/uAsp,(q.y+0.06)*uF,(-q.z*0.15-uBias)*w,w);
+vSoft=uSoft;gl_PointSize=max(1.8,uPs*6.0/w)*(1.0+uSoft*(0.4+1.6*smoothstep(8.0,40.0,w)));float fg=exp(-uFog*max(0.0,w-7.0))*smoothstep(54.0,34.0,w);vC=vec4(mix(uHaze,aCol*uBr,fg),uAlpha*(1.0-0.4*tip)*(0.35+0.65*fg)*smoothstep(54.0,36.0,w)*smoothstep(1.0,4.5,w));}`;
+        const FS = `precision mediump float;varying vec4 vC;varying float vSoft;void main(){if(vSoft<-0.5){gl_FragColor=vC;return;}
+float d=length(gl_PointCoord-0.5)*2.0;
 if(vSoft>0.5){float a=smoothstep(1.0,0.2,d)*vC.a;if(a<0.02)discard;gl_FragColor=vec4(vC.rgb*(0.93+0.2*(1.0-d)),a*0.92);return;}
 if(d>1.0)discard;float r=1.0-d*d;gl_FragColor=vec4(vC.rgb*(0.88+0.18*r),vC.a*smoothstep(1.0,0.35,d));}`;
         function sh(t, s) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); return h }
@@ -382,7 +364,7 @@ void main(){float ph=aS.x,sz=aS.y,sp=aS.z,it=aS.w;
 vec3 p=aP+vec3(sin(uT*sp+ph)*0.35+sin(uT*sp*2.3+ph*3.0)*0.1,sin(uT*sp*0.7+ph*2.0)*0.3,cos(uT*sp*0.8+ph)*0.2);
 float lag=0.0;if(sp<0.0){lag=-sp;p=uLead+vec3(sin(uT*1.3-lag*3.0)*0.05*(1.0+lag*4.0),sin(uT*1.9-lag*3.0)*0.06*(1.0+lag*4.0),lag*0.5*uSpd);sz*=1.0-0.85*lag;it*=1.0-lag;}else it*=uFade;
 vec3 q=uR*(p-uCam);float w=6.0-q.z;
-gl_Position=vec4(q.x*uF/uAsp,(q.y+0.22)*uF,(-q.z*0.15)*w,w);
+gl_Position=vec4(q.x*uF/uAsp,(q.y+0.06)*uF,(-q.z*0.15)*w,w);
 gl_PointSize=sz*uPs*6.0/w;
 float b=sz>60.0?0.6+0.4*sin(uT*0.3+ph):pow(0.5+0.5*sin(uT*sp*3.0+ph*7.0),2.0)*0.9+0.1;
 if(sp<0.0)b=0.85+0.15*sin(uT*2.5-lag*4.0);vI=it*b;
@@ -403,28 +385,45 @@ void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float g=pow(1
         function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; gl.viewport(0, 0, cv.width, cv.height) }
         addEventListener('resize', resize); resize();
         const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-        addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1 });
+        // mouse: look follows the cursor. touch/pen: drag to pan (relative, so the view doesn't jump to your finger)
+        const DRAG_SENS = 2.5; // higher = less finger travel needed to pan fully
+        let drag = null;
+        addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse') drag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: mouse.tx, ty: mouse.ty };
+        });
+        addEventListener('pointermove', e => {
+            if (e.pointerType === 'mouse') { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; return }
+            if (!drag || e.pointerId !== drag.id) return;
+            mouse.tx = clamp(drag.tx + (e.clientX - drag.x) / W * DRAG_SENS, -1, 1);
+            mouse.ty = clamp(drag.ty + (e.clientY - drag.y) / H * DRAG_SENS, -1, 1);
+        });
+        const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null };
+        addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
         let paused = false, t = 0, bt = 0, last = performance.now();
         addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault() } });
         addEventListener('click', () => { bt = 0 }); // click = replay blooming
         let started = false, ts = 0;
+        // ---- bloom timing knobs ----
+        const BLOOM_AHEAD = 16; // how far before the firefly reaches a flower it starts opening (was 7)
+        const BLOOM_SPAN = 3;   // distance over which it opens; smaller = snappier (was 9)
+        const INTRO_FADE = 1.5; // seconds for the scene to fade in after clicking (was 4)
         const $ = id => document.getElementById(id), ease = x => x * x * (3 - 2 * x);
         addEventListener('click', () => { if (started) return; started = true; ts = t; document.body.classList.add('go') });
         function loop(now) {
             const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) t += dt;
             mouse.x += (mouse.tx - mouse.x) * 0.04; mouse.y += (mouse.ty - mouse.y) * 0.04;
-            const s = started ? t - ts : 0, k = clamp(s / 34), fade = ease(clamp(s / 4)), spd = started ? Math.sin(Math.PI * k) * 3 + 0.4 : 0;
-            const zc = 6 - 42 * ease(k) - (s > 34 ? Math.min(14, 0.2 * (s - 34)) : 0), xc = 0.5 * Math.sin(s * 0.21) * Math.min(1, s / 6), yc = groundY(xc, zc) + 1.25 + 0.07 * Math.sin(t * 0.3);
-            const lz = zc - 5.5, lx = xc + (started ? 0.9 * Math.sin(s * 0.45) + 0.3 * Math.sin(s * 1.1) : 0), ly = groundY(lx, lz) + 1.15 + 0.45 * Math.sin(s * 0.8) * Math.min(1, s / 3) + 0.05 * Math.sin(t * 1.7);
-            const ay = Math.sin(t * 0.23) * 0.06 + mouse.x * 0.22, ax = Math.sin(t * 0.17 + 1) * 0.03 + mouse.y * 0.12;
+            const s = started ? t - ts : 0, k = clamp(s / 56), fade = ease(clamp(s / INTRO_FADE)), spd = started ? Math.sin(Math.PI * k) * 1.8 + 0.25 : 0;
+            const zc = 6 - 42 * ease(k) - (s > 56 ? Math.min(14, 0.12 * (s - 56)) : 0), xc = 0.45 * Math.sin(s * 0.14) * Math.min(1, s / 8), yc = groundY(xc, zc) + 1.48 + 0.05 * Math.sin(t * 0.25);
+            const lz = zc - 5.5, lx = xc + (started ? 0.8 * Math.sin(s * 0.32) + 0.25 * Math.sin(s * 0.8) : 0), ly = groundY(lx, lz) + 1.32 + 0.35 * Math.sin(s * 0.6) * Math.min(1, s / 4) + 0.05 * Math.sin(t * 1.4);
+            const ay = Math.sin(t * 0.2) * 0.05 + mouse.x * 0.22, ax = clamp(-0.04 + Math.sin(t * 0.15 + 1) * 0.015 + mouse.y * 0.14, -0.14, 0.13);
             const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-            const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy], asp = cv.width / cv.height, F = Math.min(3, 6 * asp / 1.8);
+            const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy], asp = cv.width / cv.height, F = Math.min(3, 6 * Math.max(asp, 0.72) / 1.8);
             const ps = Math.max(2.4, Math.min(cv.height, cv.width * 1.2) / 900 * 4.2), hz = mix3([0.015, 0.02, 0.05], [0.42, 0.24, 0.40], fade);
             $('dusk').style.opacity = fade;
             const vis = []; if (fade > 0) for (const i of INST) {
                 const d = zc - i.z; if (d < -3 || d > 50 || Math.abs(i.x - xc) > 3.5 + d * 0.85) continue;
                 const lod = d < 8 && d > -2 ? PV[i.v] : d < 24 ? PV[2 + i.v] : PV[4 + i.v];
-                vis.push([i, lod, ease(clamp((i.z + 7 - lz) / 9, 0, 1)), ease(clamp((d + 3) / 9, 0, 1))]);
+                vis.push([i, lod, ease(clamp((i.z + BLOOM_AHEAD - lz) / BLOOM_SPAN, 0, 1)), ease(clamp((d + 3) / 9, 0, 1))]);
             }
             gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
@@ -435,13 +434,14 @@ void main(){float d=length(gl_PointCoord-0.5)*2.0;if(d>1.0)discard;float g=pow(1
                 const dp = (b, m) => { bind(b); gl.drawArrays(m, 0, b.n) };
                 const setI = () => { gl.uniform3f(U.uC, 0, 0, 0); gl.uniform3f(U.uA, 0, 1, 0); gl.uniform1f(U.uO, 1); gl.uniform3f(U.uOff, 0, 0, 0); gl.uniform1f(U.uS, 1); gl.uniform1f(U.uYaw, 0) };
                 const setP = (i, v, o) => { gl.uniform3fv(U.uC, v.c); gl.uniform3fv(U.uA, v.a); gl.uniform1f(U.uO, o); gl.uniform3f(U.uOff, i.x, i.y, i.z); gl.uniform1f(U.uS, i.s); gl.uniform1f(U.uYaw, i.yaw) };
-                setI(); dp(TM, gl.TRIANGLES); dp(GP, gl.POINTS);
+                gl.uniform1f(U.uSoft, -1); setI(); dp(TM, gl.TRIANGLES);
+                gl.uniform1f(U.uSoft, 0); dp(GP, gl.POINTS);
                 gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.uSoft, 1);
                 for (const [i, v, o, fo] of vis) if (fo >= 0.999) { gl.uniform1f(U.uAlpha, 1); setP(i, v, o); dp(v.pts, gl.POINTS); }
                 gl.depthMask(false);
                 for (const [i, v, o, fo] of vis) if (fo < 0.999) { gl.uniform1f(U.uAlpha, fo); setP(i, v, o); dp(v.pts, gl.POINTS); }
-                gl.uniform1f(U.uSoft, 0);
-                gl.uniform1f(U.uAlpha, 0.8); gl.uniform1f(U.uBias, 0.004);
+                gl.uniform1f(U.uSoft, -1);
+                gl.uniform1f(U.uAlpha, 0.9); gl.uniform1f(U.uBias, 0.004);
                 setI(); dp(GR, gl.LINES);
                 for (const [i, v, o, fo] of vis) { gl.uniform1f(U.uAlpha, 0.8 * fo); setP(i, v, o); dp(v.hair, gl.LINES); }
             }
